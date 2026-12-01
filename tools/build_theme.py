@@ -41,6 +41,14 @@ def strip_analytics(s):
 # Visible-text edits agreed with the client (2026-11-25 call): "Mastermind Ascension"
 # becomes Retreats. Only display text and alt/title text change; URLs and image
 # filenames (hyphenated/underscored, lower case) are never matched.
+SOCIAL = {
+    "instagram": "https://www.instagram.com/iammastermindofficial/",
+    "facebook": "https://www.facebook.com/iammastermindofficial/",
+    "twitter": "https://twitter.com/MastermindIAM",
+    "youtube": "https://www.youtube.com/channel/UC2EhxonlGELaMn9D753BLog",
+}
+SOCIAL_LIST = [SOCIAL["instagram"], SOCIAL["facebook"], SOCIAL["youtube"], SOCIAL["twitter"]]
+
 CONTENT_EDITS = {
     "all": [
         (r"\| The Mastermind Ascension", "| I AM Retreats"),
@@ -59,6 +67,16 @@ CONTENT_EDITS = {
         (r"La Ascensión Mastermind", "El I AM Retreat"),
         (r"el Protocolo de Ascensión", "el protocolo del I AM Retreat"),
         (r"Ascensión Mastermind", "I AM Retreat"),
+        # Real social profiles (from the previous WordPress site), replacing the
+        # original build's placeholder links. LinkedIn/TikTok profiles unknown.
+        (r'"sameAs":\[[^\]]*ruta-del-cliente[^\]]*\]', '"sameAs":' + json.dumps(SOCIAL_LIST)),
+        (r'href="#" aria-label="Instagram"', 'href="%s" target="_blank" rel="noopener" aria-label="Instagram"' % SOCIAL["instagram"]),
+        (r'href="#" aria-label="Facebook"', 'href="%s" target="_blank" rel="noopener" aria-label="Facebook"' % SOCIAL["facebook"]),
+        (r'href="#" aria-label="Twitter / X"', 'href="%s" target="_blank" rel="noopener" aria-label="Twitter / X"' % SOCIAL["twitter"]),
+        (r'href="#" aria-label="YouTube"', 'href="%s" target="_blank" rel="noopener" aria-label="YouTube"' % SOCIAL["youtube"]),
+        (r'href="https://instagram\.com"', 'href="%s"' % SOCIAL["instagram"]),
+        (r'href="https://facebook\.com"', 'href="%s"' % SOCIAL["facebook"]),
+        (r'href="https://youtube\.com"', 'href="%s"' % SOCIAL["youtube"]),
     ],
     "en": [(r">(?:The )?Ascension</a>", ">The Retreat</a>")],
     "es": [(r">(?:The )?Ascension</a>", ">El Retiro</a>")],

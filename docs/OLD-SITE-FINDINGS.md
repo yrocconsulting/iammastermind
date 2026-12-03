@@ -43,3 +43,23 @@ Both mention a co-host, **Gillis**. No other client testimonials exist on the si
 - **Affiliate pages** for about a dozen named affiliates, plus an affiliate signup/login. That's useful for setting up GHL's Affiliate Manager with the same people.
 - An old events system with ~50 events (seminars, free-ticket giveaways).
 - The old site is still online and indexable. Once the new site launches, it should be taken down or redirected so it doesn't compete in Google.
+
+## Prices and schedules on the old site (pulled 2026-12-03 from its shop and program pages)
+These date from 2021–2024. **Confirm current prices before creating GHL offers**: the
+newer platform (Nov 2026) listed Business Matrix at $7,500, Business Matrix Inner Circle
+at $12,500 and Inner Guidance to Divinity at $33,000.
+
+| Program | Old price | Schedule on the old site |
+|---|---|---|
+| Scaling For Life | $100–$200/month ("normally $997/month"), webinar offer $150/month; or **$2.99 per daily video** (2024) | Mon–Fri 6–7 AM Central (one page says 7–8 AM); bonus Iron Mind mastermind Sundays 10–11 AM |
+| Escalando en la Vida | $200 | Daily, same as Scaling For Life |
+| Mastery Lifestyle | $200/month ("normally $997/month") | Saturdays 10:45–11:45 AM Central, plus Scaling For Life calls |
+| Mastery Lifestyle Español (Estilo de Vida de Maestría) | $300 | Saturdays |
+| Business Matrix | Single classes $150 / $300 / $500 / $1,000; past class recordings $20 each | Saturdays 9:15–10:15 AM Central, plus Sunday Iron Mind and Scaling For Life calls; 12 months, 200-page workbook (2021) |
+| Matriz de Negocios | (no shop price) | Saturdays 11:45–12:45 Peru time / 13:45–14:45 Argentina (2024) |
+| Climbing In Life (Spanish program) | $70 | — |
+| Creators Lifestyle | $200/month; "Recurring" $500; Creative Lifestyle w/ Taha Habib $2,000 down payment | — |
+| Success-principles courses (EN/ES, 15 titles) | $47.97 each | Self-paced |
+| Initiative & Leadership workshop / Self-confidence blueprint | $47.97 each | Self-paced |
+| Monthly seminars (2023–2026, EN and ES) | Free RSVP ($0.01); "RSVP Seminar" $200 for non-members; Jan–Feb 2023 seminar recordings $19.95 | Monthly |
+| Peru retreat 2025 | $2,000 double / $2,500 single (or 3 × $666.66 / $833.33) | Oct 1–7, 2025 |

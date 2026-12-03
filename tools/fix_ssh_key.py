@@ -17,7 +17,13 @@ m = re.search(r"-----BEGIN ([A-Z0-9 ]*PRIVATE KEY)-----(.*?)-----END \1-----", r
 if not m:
     if "-----BEGIN" in raw:
         sys.exit("SG_SSH_KEY looks cut off: it must end with a line like -----END ... PRIVATE KEY-----.")
-    sys.exit("SG_SSH_KEY must be the PRIVATE key, starting with -----BEGIN ... PRIVATE KEY-----.")
+    if not raw:
+        sys.exit("SG_SSH_KEY is empty.")
+    if re.match(r"(ssh-(rsa|ed25519|dss)|ecdsa-sha2-\S+)\s+AAAA", raw):
+        sys.exit("SG_SSH_KEY holds the PUBLIC key (it starts with ssh-...). Paste the PRIVATE key instead: the text starting with -----BEGIN ... PRIVATE KEY-----.")
+    if "BEGIN" in raw and "PUBLIC KEY" in raw:
+        sys.exit("SG_SSH_KEY holds a PUBLIC key block. Paste the PRIVATE key instead.")
+    sys.exit("SG_SSH_KEY must be the PRIVATE key, starting with -----BEGIN ... PRIVATE KEY----- (found %d characters of other text)." % len(raw))
 label, body = m.group(1), m.group(2).strip()
 headers, b64 = [], body
 hm = re.match(r"(Proc-Type:\s*\S+)\s+(DEK-Info:\s*\S+)\s+(.*)$", body, re.S)

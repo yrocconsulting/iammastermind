@@ -11,6 +11,12 @@ define( 'IAM_THEME_VERSION', '1.1.0' );
 define( 'IAM_THEME_DIR', get_template_directory() );
 define( 'IAM_THEME_URI', get_template_directory_uri() );
 
+// Server-side settings (GHL token etc.) written by the deploy workflow from GitHub
+// secrets. Lives outside the theme so deploys never overwrite or expose it.
+if ( is_readable( WP_CONTENT_DIR . '/iam-config.php' ) ) {
+	require_once WP_CONTENT_DIR . '/iam-config.php';
+}
+
 require IAM_THEME_DIR . '/inc/helpers.php';
 require IAM_THEME_DIR . '/inc/nav.php';
 require IAM_THEME_DIR . '/inc/components.php';

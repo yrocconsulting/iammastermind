@@ -4,12 +4,16 @@ name: Deploy to staging
 # Repository secrets required (Settings > Secrets and variables > Actions):
 #   SG_HOST, SG_USER, SG_SSH_KEY (private key whose public half is in SiteGround SSH Keys Manager)
 #   SG_SSH_PASSPHRASE (only if that key has a passphrase)
+# Website -> GHL connection (optional; written to wp-content/iam-config.php on the server):
+#   secret IAM_GHL_TOKEN (website's own Private Integration token: View/Edit Contacts only)
+#   secret IAM_GHL_WEBHOOK_URL (optional inbound webhook)
+#   variables IAM_MEMBER_PORTAL_URL, IAM_NOTIFY_EMAIL, IAM_LONGEVITY_URL (optional)
 # Optional repository variables: SG_PORT (default 18765), SG_WP (WordPress root path).
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['wp-content/themes/iammastermind/**']
+    paths: ['wp-content/themes/iammastermind/**', '.github/workflows/deploy-staging.yml']
 
 concurrency: deploy-staging
 
@@ -42,6 +46,35 @@ jobs:
           fi
           echo "Key OK. Fingerprint (must match the key imported in SiteGround > SSH Keys Manager):"
           ssh-keygen -lf /tmp/pub
+      - name: Write site settings (GHL connection)
+        # Creates wp-content/iam-config.php on the server from GitHub secrets/variables.
+        # Skipped when IAM_GHL_TOKEN is not set. Values never appear in the logs.
+        env:
+          IAM_GHL_TOKEN: ${{ secrets.IAM_GHL_TOKEN }}
+          IAM_GHL_WEBHOOK_URL: ${{ secrets.IAM_GHL_WEBHOOK_URL }}
+          IAM_GHL_LOCATION_ID: ${{ vars.IAM_GHL_LOCATION_ID || 'kbrBFckLArjXDxIu6Hnl' }}
+          IAM_MEMBER_PORTAL_URL: ${{ vars.IAM_MEMBER_PORTAL_URL }}
+          IAM_NOTIFY_EMAIL: ${{ vars.IAM_NOTIFY_EMAIL }}
+          IAM_LONGEVITY_URL: ${{ vars.IAM_LONGEVITY_URL }}
+          SG_HOST: ${{ secrets.SG_HOST }}
+          SG_USER: ${{ secrets.SG_USER }}
+          SG_PORT: ${{ vars.SG_PORT || '18765' }}
+          SG_WP: ${{ vars.SG_WP || 'www/iammastermind.yroc.host/public_html' }}
+        run: |
+          if [ -z "$IAM_GHL_TOKEN" ] && [ -z "$IAM_GHL_WEBHOOK_URL" ]; then
+            echo "No GHL secrets set; skipping (forms are still saved in WordPress)."; exit 0
+          fi
+          php -r '
+            $out = "<?php\n// Written by the deploy workflow. Do not edit; change GitHub secrets instead.\ndefined( \"ABSPATH\" ) || exit;\n";
+            foreach ( array( "IAM_GHL_TOKEN", "IAM_GHL_WEBHOOK_URL", "IAM_GHL_LOCATION_ID", "IAM_MEMBER_PORTAL_URL", "IAM_NOTIFY_EMAIL", "IAM_LONGEVITY_URL" ) as $k ) {
+              $v = getenv( $k );
+              if ( "" !== (string) $v ) { $out .= "defined( " . var_export( $k, true ) . " ) || define( " . var_export( $k, true ) . ", " . var_export( $v, true ) . " );\n"; }
+            }
+            file_put_contents( "iam-config.php", $out );'
+          ssh -p "$SG_PORT" -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=accept-new "$SG_USER@$SG_HOST" \
+            "umask 077 && cat > $SG_WP/wp-content/iam-config.php" < iam-config.php
+          rm -f iam-config.php
+          echo "Site settings written: GHL connection configured."
       - name: Deploy
         env:
           SG_HOST: ${{ secrets.SG_HOST }}

@@ -140,6 +140,11 @@ function iam_lead_form( $a ) {
 		</div>
 	</form>
 	<?php
+	iam_lead_form_script();
+}
+
+/** The submit handler for every .iam-lead-form on the page (printed once). */
+function iam_lead_form_script() {
 	static $script_done = false;
 	if ( $script_done ) {
 		return;

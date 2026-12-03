@@ -86,7 +86,7 @@ function iam_settings_page() {
 		$const = 'IAM_' . strtoupper( $k );
 		echo '<tr><th scope="row"><label for="iam_' . esc_attr( $k ) . '">' . wp_kses_post( $f[0] ) . '</label></th><td>';
 		if ( defined( $const ) ) {
-			echo '<em>Set in wp-config.php (' . esc_html( $const ) . ')</em>';
+			echo '<em>Set on the server (' . esc_html( $const ) . ', via wp-config.php or the deploy settings)</em>';
 		} elseif ( 'code' === $f[1] ) {
 			echo '<textarea class="large-text code" rows="5" id="iam_' . esc_attr( $k ) . '" name="iam_settings[' . esc_attr( $k ) . ']">' . esc_textarea( $v ) . '</textarea>';
 		} else {

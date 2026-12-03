@@ -107,6 +107,9 @@ function iam_ghl_tags( $lead ) {
 	$tags[] = 'form-' . sanitize_title( $lead['type'] );
 	$tags[] = 'lang-' . $lead['lang'];
 	$tags[] = 'stage-lead';
+	if ( 'subscribe' === $lead['type'] ) {
+		$tags[] = 'subscriber';
+	}
 	if ( 'longevity-waitlist' === $lead['type'] ) {
 		$tags[] = 'waitlist-longevity';
 	}

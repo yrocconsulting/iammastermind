@@ -12,11 +12,35 @@
 
 defined( 'ABSPATH' ) || exit;
 
-/** Render a template part to a string. */
-function iam_part( $name ) {
+/** Render a template part to a string. $vars become local variables (prefixed iam_). */
+function iam_part( $name, $vars = array() ) {
+	foreach ( $vars as $k => $v ) {
+		${'iam_' . $k} = $v;
+	}
 	ob_start();
 	include IAM_THEME_DIR . '/parts/' . $name . '.php';
 	return ob_get_clean();
+}
+
+/**
+ * A layout's footer with the site-wide "Subscribe for updates" signup at the top.
+ * Falls back to the plain footer if the anchor is missing.
+ */
+function iam_layout_footer( $layout, $lang ) {
+	$html    = iam_file( "layouts/{$layout}/{$lang}.footer.html" );
+	$anchors = array(
+		'site'    => '<div class="max-w-7xl mx-auto px-4 md:px-8">',
+		'retreat' => '<div class="relative z-10 max-w-7xl mx-auto px-8 md:px-12">',
+	);
+	if ( empty( $anchors[ $layout ] ) || ! apply_filters( 'iam_show_subscribe', true, $layout ) ) {
+		return $html;
+	}
+	$pos = strpos( $html, $anchors[ $layout ] );
+	if ( false === $pos ) {
+		return $html . "\n<!-- iam subscribe skipped: anchor not found -->";
+	}
+	$pos += strlen( $anchors[ $layout ] );
+	return substr( $html, 0, $pos ) . iam_part( 'footer-subscribe', array( 'variant' => $layout ) ) . substr( $html, $pos );
 }
 
 /**

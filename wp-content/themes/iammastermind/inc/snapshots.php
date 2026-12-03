@@ -80,7 +80,7 @@ function iam_render_snapshot( $key ) {
 	}
 	echo iam_apply_patches( $key, iam_file( $base . '.main.html' ) ); // phpcs:ignore -- trusted theme files
 	if ( 'none' !== $meta['layout'] ) {
-		echo iam_file( "layouts/{$meta['layout']}/{$lang}.footer.html" ); // phpcs:ignore
+		echo iam_layout_footer( $meta['layout'], $lang ); // phpcs:ignore -- trusted theme files
 	}
 	echo iam_file( $base . '.tail.html' ); // phpcs:ignore -- page scripts (empty for most pages)
 	wp_footer();

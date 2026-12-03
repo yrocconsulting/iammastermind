@@ -127,11 +127,11 @@ function iam_process_submission( $endpoint, $data ) {
 		return array( 'status' => 400, 'body' => array( 'success' => false, 'error' => $msg ) );
 	}
 
-	// Basic flood control: 8 submissions / 10 min / IP.
+	// Basic flood control: 20 submissions / 10 min / IP. Logged-in admins (testing) are exempt.
 	$ip  = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
 	$rk  = 'iam_rl_' . md5( $ip );
-	$cnt = (int) get_transient( $rk );
-	if ( $cnt >= 8 ) {
+	$cnt = current_user_can( 'manage_options' ) ? 0 : (int) get_transient( $rk );
+	if ( $cnt >= (int) apply_filters( 'iam_rate_limit', 20 ) ) {
 		return array( 'status' => 429, 'body' => array( 'success' => false, 'error' => 'Too many requests. Please try again later.' ) );
 	}
 	set_transient( $rk, $cnt + 1, 10 * MINUTE_IN_SECONDS );

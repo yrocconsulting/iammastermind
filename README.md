@@ -81,6 +81,10 @@ doesn't have. Draft copy to review: `docs/CONTENT-REVIEW.md`.
 
 ## Re-syncing from the live site
 
+> **Note (2026-12):** iammastermind.com now runs this WordPress theme, so the original
+> Astro site is no longer online to re-sync from. Don't run `tools/snapshot.py` against
+> iammastermind.com (it would copy this site onto itself); edit the snapshot files instead.
+
 If the live site changes before cut-over:
 
 ```bash

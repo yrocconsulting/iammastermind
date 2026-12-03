@@ -1,6 +1,6 @@
-name: Deploy to staging
+name: Deploy website
 
-# Deploys wp-content/themes/iammastermind to iammastermind.yroc.host (SiteGround) over SSH.
+# Deploys wp-content/themes/iammastermind to iammastermind.com (SiteGround) over SSH.
 # Repository secrets required (Settings > Secrets and variables > Actions):
 #   SG_HOST, SG_USER, SG_SSH_KEY (private key whose public half is in SiteGround SSH Keys Manager)
 #   SG_SSH_PASSPHRASE (only if that key has a passphrase)
@@ -11,11 +11,16 @@ name: Deploy to staging
 # Optional repository variables: SG_PORT (default 18765), SG_WP (WordPress root path).
 on:
   workflow_dispatch:
+    inputs:
+      setup:
+        description: 'First deploy to a new server: activate the theme and create the pages'
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: ['wp-content/themes/iammastermind/**', '.github/workflows/deploy-staging.yml']
 
-concurrency: deploy-staging
+concurrency: deploy-website
 
 jobs:
   deploy:
@@ -59,7 +64,7 @@ jobs:
           SG_HOST: ${{ secrets.SG_HOST }}
           SG_USER: ${{ secrets.SG_USER }}
           SG_PORT: ${{ vars.SG_PORT || '18765' }}
-          SG_WP: ${{ vars.SG_WP || 'www/iammastermind.yroc.host/public_html' }}
+          SG_WP: ${{ vars.SG_WP || 'www/iammastermind.com/public_html' }}
         run: |
           if [ -z "$IAM_GHL_TOKEN" ] && [ -z "$IAM_GHL_WEBHOOK_URL" ]; then
             echo "No GHL secrets set; skipping (forms are still saved in WordPress)."; exit 0
@@ -80,5 +85,5 @@ jobs:
           SG_HOST: ${{ secrets.SG_HOST }}
           SG_USER: ${{ secrets.SG_USER }}
           SG_PORT: ${{ vars.SG_PORT || '18765' }}
-          SG_WP: ${{ vars.SG_WP || 'www/iammastermind.yroc.host/public_html' }}
-        run: tools/deploy.sh
+          SG_WP: ${{ vars.SG_WP || 'www/iammastermind.com/public_html' }}
+        run: tools/deploy.sh ${{ inputs.setup && '--setup' || '' }}

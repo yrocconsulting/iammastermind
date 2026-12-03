@@ -1,6 +1,6 @@
 # Deploying to staging (SiteGround)
 
-Staging: **https://iammastermind.yroc.host**
+Site: **https://iammastermind.com** (staging was iammastermind.yroc.host until 2026-12)
 
 ## One-time setup
 

@@ -46,7 +46,7 @@ function iam_nav_items() {
 			'label'  => array( 'Body', 'Cuerpo' ),
 			'width'  => 'wide',
 			'links'  => array(
-				array( 'href' => '/longevity', 'icon' => 'heart-pulse', 'badge' => array( 'Coming soon', 'Próximamente' ), 'title' => array( 'Longevity', 'Longevidad' ), 'desc' => array( 'Health, biohacking and longevity.', 'Salud, biohacking y longevidad.' ) ),
+				array( 'draft' => true, 'href' => '/longevity', 'icon' => 'heart-pulse', 'badge' => array( 'Coming soon', 'Próximamente' ), 'title' => array( 'Longevity', 'Longevidad' ), 'desc' => array( 'Health, biohacking and longevity.', 'Salud, biohacking y longevidad.' ) ),
 				array( 'href' => '/retreats', 'icon' => 'tent', 'title' => array( 'Retreats', 'Retiros' ), 'desc' => array( 'Six days in the Peruvian Amazon.', 'Seis días en la Amazonía peruana.' ) ),
 				array( 'href' => '/retreats/the-mastermind-immersion', 'icon' => 'compass', 'title' => array( 'The Amazon Immersion', 'La Inmersión Amazónica' ), 'desc' => array( 'How the six days unfold.', 'Cómo se viven los seis días.' ) ),
 				array( 'href' => '/retreats/who-is-this-for', 'icon' => 'users', 'title' => array( 'Who It\'s For', 'Para Quién Es' ), 'desc' => array( 'Is this retreat right for you?', '¿Es este retiro para ti?' ) ),
@@ -57,6 +57,7 @@ function iam_nav_items() {
 			'cta'    => array( 'href' => '/retreats/apply', 'label' => array( 'Apply for the next retreat &rarr;', 'Aplica al próximo retiro &rarr;' ) ),
 		),
 		array(
+			'draft' => true,
 			'label' => array( 'Research', 'Investigación' ),
 			'links' => array(
 				array( 'href' => '/alexandria-research-center', 'icon' => 'microscope', 'title' => array( 'Alexandria R&amp;D Center', 'Centro Alexandria de I+D' ), 'desc' => array( 'Neuroscience and human optimization.', 'Neurociencia y optimización humana.' ) ),
@@ -68,8 +69,8 @@ function iam_nav_items() {
 			'label' => array( 'About', 'Nosotros' ),
 			'links' => array(
 				array( 'href' => '/about#our-story', 'icon' => 'sparkles', 'title' => array( 'Our Story', 'Nuestra Historia' ), 'desc' => array( 'The vision and mission behind the institute.', 'La visión y misión detrás del instituto.' ) ),
-				array( 'href' => '/abraham-carranza', 'icon' => 'user', 'title' => array( 'Abraham Carranza', 'Abraham Carranza' ), 'desc' => array( 'Founder, coach and researcher.', 'Fundador, coach e investigador.' ) ),
-				array( 'href' => '/speaker', 'icon' => 'mic', 'title' => array( 'Speaking', 'Conferencias' ), 'desc' => array( 'Book Abraham for your event.', 'Invita a Abraham a tu evento.' ) ),
+				array( 'draft' => true, 'href' => '/abraham-carranza', 'icon' => 'user', 'title' => array( 'Abraham Carranza', 'Abraham Carranza' ), 'desc' => array( 'Founder, coach and researcher.', 'Fundador, coach e investigador.' ) ),
+				array( 'draft' => true, 'href' => '/speaker', 'icon' => 'mic', 'title' => array( 'Speaking', 'Conferencias' ), 'desc' => array( 'Book Abraham for your event.', 'Invita a Abraham a tu evento.' ) ),
 			),
 		),
 		array( 'label' => array( 'Blog', 'Blog' ), 'href' => '/blog' ),

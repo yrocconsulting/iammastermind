@@ -19,6 +19,7 @@ function iam_settings_fields() {
 		'ghl_tags'          => array( 'Tags for every lead', 'text', 'Comma separated. form-&lt;type&gt; and lang-&lt;en|es&gt; tags are added automatically.' ),
 		'ghl_tracking_id'   => array( 'External tracking ID', 'text', 'GHL > Settings > External Tracking (tk_...). Attributes page visits to contacts.' ),
 		'member_portal_url' => array( 'Membership portal URL', 'url', 'Where /login and /dashboard go (GHL Memberships / Client Portal), e.g. https://members.iammastermind.com' ),
+		'drafts_live'       => array( 'Publish new sections', 'checkbox', 'Show the new pages (Longevity, Alexandria R&amp;D, Abraham Carranza, Speaker), the new home/About sections and their menu items to visitors. Until ticked, only logged-in editors see them.' ),
 		'longevity_url'     => array( 'Longevity / telehealth site URL', 'url', 'The separate telehealth site. The home page Longevity card and the Longevity page link out to it. Leave empty until it launches.' ),
 		'abraham_profiles'  => array( 'Abraham\'s official profiles', 'code', 'One URL per line (LinkedIn, Instagram, YouTube, podcast pages…). Used in the Abraham Carranza page\'s structured data for Google\'s knowledge panel.' ),
 		'notify_email'      => array( 'Notification email', 'text', 'Optional. Leave empty to rely on GHL notifications only.' ),
@@ -50,6 +51,8 @@ add_action( 'admin_init', function () {
 				$v = isset( $in[ $k ] ) ? (string) $in[ $k ] : '';
 				if ( 'code' === $f[1] ) {
 					$out[ $k ] = current_user_can( 'unfiltered_html' ) ? $v : wp_kses_post( $v );
+				} elseif ( 'checkbox' === $f[1] ) {
+					$out[ $k ] = '1' === $v ? '1' : '';
 				} elseif ( 'url' === $f[1] ) {
 					$out[ $k ] = esc_url_raw( trim( $v ) );
 				} else {
@@ -87,6 +90,8 @@ function iam_settings_page() {
 		echo '<tr><th scope="row"><label for="iam_' . esc_attr( $k ) . '">' . wp_kses_post( $f[0] ) . '</label></th><td>';
 		if ( defined( $const ) ) {
 			echo '<em>Set on the server (' . esc_html( $const ) . ', via wp-config.php or the deploy settings)</em>';
+		} elseif ( 'checkbox' === $f[1] ) {
+			echo '<label><input type="checkbox" id="iam_' . esc_attr( $k ) . '" name="iam_settings[' . esc_attr( $k ) . ']" value="1" ' . checked( '1', $v, false ) . '> ' . esc_html__( 'Yes', 'iammastermind' ) . '</label>';
 		} elseif ( 'code' === $f[1] ) {
 			echo '<textarea class="large-text code" rows="5" id="iam_' . esc_attr( $k ) . '" name="iam_settings[' . esc_attr( $k ) . ']">' . esc_textarea( $v ) . '</textarea>';
 		} else {

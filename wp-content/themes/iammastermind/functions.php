@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'IAM_THEME_VERSION', '1.1.0' );
+define( 'IAM_THEME_VERSION', '1.2.0' );
 define( 'IAM_THEME_DIR', get_template_directory() );
 define( 'IAM_THEME_URI', get_template_directory_uri() );
 
@@ -21,6 +21,7 @@ require IAM_THEME_DIR . '/inc/helpers.php';
 require IAM_THEME_DIR . '/inc/nav.php';
 require IAM_THEME_DIR . '/inc/components.php';
 require IAM_THEME_DIR . '/inc/pages.php';
+require IAM_THEME_DIR . '/inc/drafts.php';
 require IAM_THEME_DIR . '/inc/snapshots.php';
 require IAM_THEME_DIR . '/inc/patches.php';
 require IAM_THEME_DIR . '/inc/settings.php';

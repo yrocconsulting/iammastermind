@@ -43,7 +43,7 @@ function iam_fill( $html ) {
 		$map['{{IAM_NAV_DESKTOP}}'] = iam_nav_html( 'desktop' );
 		$map['{{IAM_NAV_MOBILE}}']  = iam_nav_html( 'mobile' );
 	}
-	return strtr( $html, $map );
+	return iam_maybe_hide_member_login( strtr( $html, $map ) );
 }
 
 /** Read a theme file (relative path) with placeholders resolved. */

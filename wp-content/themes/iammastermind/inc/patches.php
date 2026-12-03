@@ -52,12 +52,12 @@ function iam_layout_footer( $layout, $lang ) {
 function iam_snapshot_patches() {
 	return apply_filters( 'iam_snapshot_patches', array(
 		'index' => array(
-			array( 'part' => 'home-doors', 'before' => '<section class="py-32 relative bg-[#020617] overflow-hidden">' ),
-			array( 'part' => 'home-longevity', 'after_div' => array( '<section id="programs"', '<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">' ) ),
+			array( 'part' => 'home-doors', 'draft' => true, 'before' => '<section class="py-32 relative bg-[#020617] overflow-hidden">' ),
+			array( 'part' => 'home-longevity', 'draft' => true, 'after_div' => array( '<section id="programs"', '<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">' ) ),
 		),
 		'about' => array(
 			// After "Our Story", before the Mastermind Principle quote.
-			array( 'part' => 'about-evolution', 'before' => '<section class="py-32 md:py-40 relative bg-[#020617] overflow-hidden">' ),
+			array( 'part' => 'about-evolution', 'draft' => true, 'before' => '<section class="py-32 md:py-40 relative bg-[#020617] overflow-hidden">' ),
 		),
 	) );
 }

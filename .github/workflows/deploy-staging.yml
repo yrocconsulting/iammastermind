@@ -31,18 +31,30 @@ jobs:
       - name: Lint PHP
         run: find wp-content/themes/iammastermind -name '*.php' -print0 | xargs -0 -n1 php -l
       - name: Install SSH key
+        env:
+          SG_SSH_KEY: ${{ secrets.SG_SSH_KEY }}
         run: |
           mkdir -p ~/.ssh
-          echo "${{ secrets.SG_SSH_KEY }}" > ~/.ssh/id_ed25519
+          # Tolerate keys pasted with Windows line endings or surrounding spaces.
+          printf '%s\n' "$SG_SSH_KEY" | tr -d '\r' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' | sed '/^$/d' > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
+          first=$(head -n1 ~/.ssh/id_ed25519); last=$(tail -n1 ~/.ssh/id_ed25519)
+          echo "Key: $(wc -l < ~/.ssh/id_ed25519) lines; header: ${first:0:40}; footer: ${last:0:40}"
+          case "$first" in
+            PuTTY-User-Key-File*) echo "::error::SG_SSH_KEY is a PuTTY .ppk key. Export it in OpenSSH format (PuTTYgen > Conversions > Export OpenSSH key)."; exit 1 ;;
+            -----BEGIN*PRIVATE\ KEY-----) ;;
+            *) echo "::error::SG_SSH_KEY should start with a line like -----BEGIN OPENSSH PRIVATE KEY----- (got: ${first:0:30}...)"; exit 1 ;;
+          esac
+          case "$last" in -----END*PRIVATE\ KEY-----) ;; *) echo "::error::SG_SSH_KEY looks cut off: its last line should be -----END ... PRIVATE KEY-----"; exit 1 ;; esac
       - name: Check SSH key
         env:
           SG_SSH_PASSPHRASE: ${{ secrets.SG_SSH_PASSPHRASE }}
         run: |
           # A passphrase-protected key (e.g. generated in SiteGround) works if its
           # passphrase is stored as the SG_SSH_PASSPHRASE secret: decrypt it in the runner.
-          if [ -n "$SG_SSH_PASSPHRASE" ]; then
-            ssh-keygen -p -P "$SG_SSH_PASSPHRASE" -N "" -f ~/.ssh/id_ed25519 > /dev/null 2>/tmp/err \
+          PASS=$(printf '%s' "$SG_SSH_PASSPHRASE" | tr -d '\r\n')
+          if [ -n "$PASS" ]; then
+            ssh-keygen -p -P "$PASS" -N "" -f ~/.ssh/id_ed25519 > /dev/null 2>/tmp/err \
               || { echo "::error::SG_SSH_PASSPHRASE did not unlock SG_SSH_KEY: $(cat /tmp/err)"; exit 1; }
           fi
           if ! ssh-keygen -y -P "" -f ~/.ssh/id_ed25519 > /tmp/pub 2>/tmp/err; then

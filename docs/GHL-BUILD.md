@@ -59,6 +59,30 @@ Opportunities → Pipelines → Create:
 **High-Ticket Applications** (Retreats, Inner Circle): Application Received → Call Booked → Call Completed → Proposal Sent → Enrolled
 **Member Migration** (the 30 legacy members): Imported → Invite Sent → Logged In → Active
 
+## Memberships: courses (done 2026-12-03) · `tools/ghl/courses.py`
+
+Created with GHL's course import API (`POST /courses/courses-exporter/public/import`,
+scope `courses.write`). Each course has a **Start Here** module with a welcome lesson
+(live-session schedule, Zoom link by email, support contact) and an empty
+**Session Recordings** module for the Zoom recordings (Spanish courses: *Empieza Aquí* /
+*Grabaciones de las Sesiones*). Instructor: Abraham Carranza. Nobody has access until
+an offer grants it. The script records created IDs in `tools/ghl/courses_created.json`
+and never creates a course twice.
+
+| Course | Status |
+|---|---|
+| [Scaling For Life](https://app.gohighlevel.com/v2/location/kbrBFckLArjXDxIu6Hnl/memberships/courses/products/9ba9d1b3-7428-4420-82f4-94d091e53238) | published |
+| [Escalando en la Vida](https://app.gohighlevel.com/v2/location/kbrBFckLArjXDxIu6Hnl/memberships/courses/products/e4386577-ce85-431b-89bb-32a793a8a3e9) | published |
+| [Business Matrix](https://app.gohighlevel.com/v2/location/kbrBFckLArjXDxIu6Hnl/memberships/courses/products/3b3aadaf-f38d-4f27-8dcc-fe3d8d934459) | published |
+| [Matriz de Negocios](https://app.gohighlevel.com/v2/location/kbrBFckLArjXDxIu6Hnl/memberships/courses/products/2eaa34b4-965f-434f-86a9-ba8354f7b76f) | published |
+| [Mastery Lifestyle](https://app.gohighlevel.com/v2/location/kbrBFckLArjXDxIu6Hnl/memberships/courses/products/7f1e6e44-94f7-454f-97f3-8ee8df0ca729) | published |
+| [Inner Circle](https://app.gohighlevel.com/v2/location/kbrBFckLArjXDxIu6Hnl/memberships/courses/products/b36e863d-c574-410d-862a-e2f8f654c70b) | unpublished (draft on old platform) |
+| [Círculo Interior](https://app.gohighlevel.com/v2/location/kbrBFckLArjXDxIu6Hnl/memberships/courses/products/0a67f991-7f5a-4ec9-b913-cbfd01eebdcb) | unpublished (draft on old platform) |
+
+API notes: lesson `contentType` accepts `video`, `assignment`, `quiz` (not `text`); a
+text-only lesson is a `video` lesson with no video and the text as its description.
+Modules may be empty. The import runs in the background after a 201.
+
 ## Next
 3. Products & prices · 4. Course structures · 5. Build sheets for
 offers, checkout, portal, Communities and workflows (no API for those).

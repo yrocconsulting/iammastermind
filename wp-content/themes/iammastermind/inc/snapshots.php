@@ -70,7 +70,7 @@ function iam_render_snapshot( $key ) {
 	header( 'Content-Type: text/html; charset=UTF-8' );
 
 	echo '<!DOCTYPE html><html lang="' . esc_attr( $meta['html_lang'] ?? $lang ) . '"' . ( $meta['html_class'] ? ' class="' . esc_attr( $meta['html_class'] ) . '"' : '' ) . '> <head>';
-	echo iam_file( $base . '.head.html' ); // phpcs:ignore WordPress.Security.EscapeOutput -- trusted theme file
+	echo iam_seo_clean_head( iam_file( $base . '.head.html' ), $key, $lang ); // phpcs:ignore WordPress.Security.EscapeOutput -- trusted theme file
 	iam_asset_base_script();
 	wp_head();
 	echo '</head> <body class="' . esc_attr( $meta['body_class'] ) . '">';
@@ -116,7 +116,7 @@ function iam_strip_wp_frontend_assets() {
  * Pages vary by the `lang` cookie. Tell caches so (SiteGround: see docs/DEPLOYMENT.md).
  */
 function nocache_headers_for_lang() {
-	header( 'Vary: Cookie', false );
+	// Language now comes from the URL (?lang=es), so caches need no cookie variation.
 }
 
 add_action( 'template_redirect', function () {

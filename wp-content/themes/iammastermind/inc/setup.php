@@ -57,6 +57,16 @@ function iam_setup_site() {
 		}
 	}
 
+	// Remove WordPress' placeholder content if it is still untouched.
+	$hello = get_page_by_path( 'hello-world', OBJECT, 'post' );
+	if ( $hello && 'Hello world!' === $hello->post_title ) {
+		wp_delete_post( $hello->ID, true );
+	}
+	$sample = get_page_by_path( 'sample-page' );
+	if ( $sample && 'Sample Page' === $sample->post_title ) {
+		wp_delete_post( $sample->ID, true );
+	}
+
 	$home = get_page_by_path( 'home' );
 	if ( $home ) {
 		update_option( 'show_on_front', 'page' );

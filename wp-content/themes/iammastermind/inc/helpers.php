@@ -8,22 +8,14 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Current language. The original site stores it in a `lang` cookie (en|es)
- * which the header toggle sets. `?lang=es` is accepted too and persisted.
+ * Current language, from the address only: /page is English, /page?lang=es is
+ * Spanish. (The original site used a cookie, which page caches ignore and search
+ * engines never send; Spanish pages carry ?lang=es on their links instead.)
  */
 function iam_lang() {
 	static $lang = null;
-	if ( null !== $lang ) {
-		return $lang;
-	}
-	$lang = 'en';
-	if ( isset( $_GET['lang'] ) && in_array( $_GET['lang'], array( 'en', 'es' ), true ) ) { // phpcs:ignore WordPress.Security.NonceVerification
-		$lang = $_GET['lang']; // phpcs:ignore
-		if ( ! headers_sent() ) {
-			setcookie( 'lang', $lang, array( 'expires' => time() + YEAR_IN_SECONDS, 'path' => '/', 'samesite' => 'Lax' ) );
-		}
-	} elseif ( isset( $_COOKIE['lang'] ) && 'es' === $_COOKIE['lang'] ) {
-		$lang = 'es';
+	if ( null === $lang ) {
+		$lang = ( isset( $_GET['lang'] ) && 'es' === $_GET['lang'] ) ? 'es' : 'en'; // phpcs:ignore WordPress.Security.NonceVerification
 	}
 	return $lang;
 }

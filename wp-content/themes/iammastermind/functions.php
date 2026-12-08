@@ -23,6 +23,7 @@ require IAM_THEME_DIR . '/inc/components.php';
 require IAM_THEME_DIR . '/inc/pages.php';
 require IAM_THEME_DIR . '/inc/drafts.php';
 require IAM_THEME_DIR . '/inc/seo.php';
+require IAM_THEME_DIR . '/inc/media.php';
 require IAM_THEME_DIR . '/inc/snapshots.php';
 require IAM_THEME_DIR . '/inc/patches.php';
 require IAM_THEME_DIR . '/inc/settings.php';

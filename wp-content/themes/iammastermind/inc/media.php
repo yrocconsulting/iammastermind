@@ -1,0 +1,160 @@
+<?php
+/**
+ * Self-hosted media.
+ *
+ * The original site served every image and video from Cloudinary accounts
+ * owned by the previous team; those files were deleted. This layer swaps
+ * each Cloudinary URL in the rendered HTML for a file uploaded to this
+ * site's Media Library with the same name, so restoring media is just
+ * "upload the files". Matching ignores case, punctuation, Cloudinary's
+ * random 6-character suffix (Hero_Mastermind_Home_iufgpb.mp4 matches
+ * hero-mastermind-home.mp4) and WordPress's -scaled / -1 suffixes.
+ *
+ * Tools > Site Media lists every file the site uses and which are missing.
+ *
+ * @package iammastermind
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+const IAM_CLD_PATTERN = '#https?:\\\\?/\\\\?/res\.cloudinary\.com(?:\\\\?/[^\s"\'()<>\\\\]*)+#';
+
+/** Normalised match key for a file name or URL: "<name>.<img|vid|svg>". */
+function iam_media_key( $name, $strip_cloudinary = false ) {
+	$name = strtolower( rawurldecode( basename( strtok( $name, '?' ) ) ) );
+	$ext  = '';
+	if ( preg_match( '/\.([a-z0-9]{2,4})$/', $name, $m ) ) {
+		$ext  = $m[1];
+		$name = substr( $name, 0, -strlen( $m[0] ) );
+	}
+	if ( $strip_cloudinary ) {
+		$name = preg_replace( '/_[a-z0-9]{6}$/', '', $name );
+	} else {
+		$name = preg_replace( '/-(scaled|\d{1,2})$/', '', $name );
+	}
+	$name = preg_replace( '/[^a-z0-9]+/', '', $name );
+	if ( in_array( $ext, array( 'mp4', 'webm', 'mov', 'm4v' ), true ) ) {
+		$type = 'vid';
+	} elseif ( 'svg' === $ext ) {
+		$type = 'svg';
+	} else {
+		$type = 'img'; // jpg/png/webp, and Cloudinary URLs with no extension.
+	}
+	return $name . '.' . $type;
+}
+
+/** Media Library files keyed by match key. Cached; rebuilt when media changes. */
+function iam_media_map() {
+	static $map = null;
+	if ( null !== $map ) {
+		return $map;
+	}
+	$map = get_option( 'iam_media_map' );
+	if ( is_array( $map ) ) {
+		return $map;
+	}
+	$map  = array();
+	$also = array(); // Same files keyed without a Cloudinary-style suffix.
+	$ids = get_posts( array( 'post_type' => 'attachment', 'post_status' => 'inherit', 'numberposts' => -1, 'fields' => 'ids', 'orderby' => 'ID', 'order' => 'ASC' ) );
+	foreach ( $ids as $id ) {
+		$file = get_attached_file( $id );
+		$url  = wp_get_attachment_url( $id );
+		if ( $file && $url ) {
+			$map[ iam_media_key( $file ) ] = $url; // Newest upload wins.
+			$also[ iam_media_key( preg_replace( '/-(scaled|\d{1,2})(\.[a-z0-9]+)$/i', '$2', $file ), true ) ] = $url;
+		}
+	}
+	$map += $also;
+	update_option( 'iam_media_map', $map, true );
+	return $map;
+}
+
+function iam_media_flush() {
+	delete_option( 'iam_media_map' );
+}
+add_action( 'add_attachment', 'iam_media_flush' );
+add_action( 'edit_attachment', 'iam_media_flush' );
+add_action( 'delete_attachment', 'iam_media_flush' );
+
+/** Replace Cloudinary URLs that have a local copy. */
+function iam_localize_media( $html ) {
+	$map = iam_media_map();
+	if ( ! $map || false === strpos( $html, 'res.cloudinary.com' ) ) {
+		return $html;
+	}
+	return preg_replace_callback(
+		IAM_CLD_PATTERN,
+		function ( $m ) use ( $map ) {
+			$url = str_replace( '\\/', '/', $m[0] );
+			$key = iam_media_key( $url, true );
+			if ( ! isset( $map[ $key ] ) ) {
+				return $m[0];
+			}
+			$local = $map[ $key ];
+			return ( $url !== $m[0] ) ? str_replace( '/', '\\/', $local ) : $local;
+		},
+		$html
+	);
+}
+
+add_action( 'template_redirect', function () {
+	if ( is_admin() || wp_doing_ajax() || is_feed() ) {
+		return;
+	}
+	ob_start( 'iam_localize_media' );
+}, -1 );
+
+/** Every Cloudinary file the theme references: key => [ file name, url, places used ]. */
+function iam_media_required() {
+	$out = array();
+	$it  = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( IAM_THEME_DIR, FilesystemIterator::SKIP_DOTS ) );
+	foreach ( $it as $f ) {
+		if ( ! preg_match( '/\.(html|php|json)$/', $f->getFilename() ) || false !== strpos( $f->getPathname(), '/tools/' ) ) {
+			continue;
+		}
+		$src = file_get_contents( $f->getPathname() ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		if ( false === strpos( $src, 'res.cloudinary.com' ) || ! preg_match_all( IAM_CLD_PATTERN, $src, $mm ) ) {
+			continue;
+		}
+		foreach ( $mm[0] as $u ) {
+			$u    = str_replace( '\\/', '/', $u );
+			$name = basename( strtok( $u, '?' ) );
+			if ( '' === $name || false !== strpos( $name, ',' ) ) {
+				continue; // Bare transformation prefix, not a file.
+			}
+			$key = iam_media_key( $u, true );
+			if ( ! isset( $out[ $key ] ) ) {
+				$out[ $key ] = array( 'name' => $name, 'url' => $u, 'uses' => array() );
+			}
+			$where = str_replace( IAM_THEME_DIR . '/', '', $f->getPathname() );
+			$where = preg_replace( '#^snapshots/(en|es)/|\.(head|main|tail)\.html$#', '', $where );
+			$out[ $key ]['uses'][ 'index' === $where ? 'home' : $where ] = true;
+		}
+	}
+	ksort( $out );
+	return $out;
+}
+
+add_action( 'admin_menu', function () {
+	add_management_page( 'Site Media', 'Site Media', 'upload_files', 'iam-media', 'iam_media_page' );
+} );
+
+function iam_media_page() {
+	$map   = iam_media_map();
+	$req   = iam_media_required();
+	$found = count( array_intersect_key( $req, $map ) );
+	echo '<div class="wrap"><h1>Site Media</h1>';
+	echo '<p>The site\'s images and videos used to come from the previous team\'s Cloudinary account, and those files have been deleted. Upload each file below to <a href="' . esc_url( admin_url( 'media-new.php' ) ) . '">Media &rarr; Add New</a> and the site uses it right away. File names only need to roughly match (case, spaces, dashes and the short random code at the end don\'t matter).</p>';
+	printf( '<p><strong>%d of %d restored.</strong></p>', (int) $found, count( $req ) );
+	echo '<table class="widefat striped"><thead><tr><th>Status</th><th>File</th><th>Used on</th></tr></thead><tbody>';
+	foreach ( $req as $key => $r ) {
+		$ok = isset( $map[ $key ] );
+		printf(
+			'<tr><td>%s</td><td><code>%s</code></td><td>%s</td></tr>',
+			$ok ? '<span style="color:#008a20">&#10003; restored</span>' : '<span style="color:#b32d2e">missing</span>',
+			esc_html( $r['name'] ),
+			esc_html( implode( ', ', array_slice( array_keys( $r['uses'] ), 0, 6 ) ) . ( count( $r['uses'] ) > 6 ? ', …' : '' ) )
+		);
+	}
+	echo '</tbody></table></div>';
+}

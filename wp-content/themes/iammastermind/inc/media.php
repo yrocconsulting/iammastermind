@@ -78,11 +78,11 @@ add_action( 'delete_attachment', 'iam_media_flush' );
 
 /** Replace Cloudinary URLs that have a local copy. */
 function iam_localize_media( $html ) {
-	$map = iam_media_map();
-	if ( ! $map || false === strpos( $html, 'res.cloudinary.com' ) ) {
+	if ( false === strpos( $html, 'res.cloudinary.com' ) ) {
 		return $html;
 	}
-	return preg_replace_callback(
+	$map  = iam_media_map();
+	$html = preg_replace_callback(
 		IAM_CLD_PATTERN,
 		function ( $m ) use ( $map ) {
 			$url = str_replace( '\\/', '/', $m[0] );
@@ -95,6 +95,100 @@ function iam_localize_media( $html ) {
 		},
 		$html
 	);
+	return iam_media_fallbacks( $html );
+}
+
+/** Cloudinary accounts whose files were deleted. */
+const IAM_DEAD_MEDIA = '#^https?://res\.cloudinary\.com/(dqaq65lmd|dkvltwyfh|dafgrwsfc)/#';
+
+function iam_media_dead( $url ) {
+	return (bool) preg_match( IAM_DEAD_MEDIA, html_entity_decode( (string) $url ) );
+}
+
+/**
+ * Stand-ins for files that are still missing, so pages don't show broken
+ * images: a text wordmark for the logo, a dark gradient for photos and
+ * video posters, and no source for videos (their scripts keep working).
+ * Each disappears on its own once the real file is uploaded.
+ */
+function iam_media_fallbacks( $html ) {
+	if ( false === strpos( $html, 'res.cloudinary.com' ) ) {
+		return $html;
+	}
+	$fallback = IAM_THEME_URI . '/assets/media/fallback.svg';
+
+	// Favicon.
+	$html = preg_replace_callback(
+		'#<link\b[^>]*rel="icon"[^>]*>#i',
+		function ( $m ) {
+			return preg_match( '#href="([^"]+)"#', $m[0], $h ) && iam_media_dead( $h[1] )
+				? '<link rel="icon" type="image/svg+xml" href="' . esc_url( IAM_THEME_URI . '/assets/media/favicon.svg' ) . '">'
+				: $m[0];
+		},
+		$html
+	);
+
+	// Images (the logo becomes a text wordmark).
+	$html = preg_replace_callback(
+		'#<img\b[^>]*>#i',
+		function ( $m ) use ( $fallback ) {
+			$tag = $m[0];
+			if ( ! preg_match( '#\ssrc="([^"]+)"#', $tag, $src ) || ! iam_media_dead( $src[1] ) ) {
+				return $tag;
+			}
+			$is_logo = preg_match( '#\salt="([^"]*)"#', $tag, $alt ) && preg_match( '/\blogo\b/i', $alt[1] );
+			if ( $is_logo && false === stripos( $src[1], 'LOGO-I-AM-MASTERMIND' ) ) {
+				// Brand mark that sits beside its own text label: a small monogram.
+				preg_match( '#\sclass="([^"]*)"#', $tag, $cls );
+				$cls = isset( $cls[1] ) ? preg_replace( '/(^|\s)([a-z]+:)?(w-auto|object-contain|brightness-0|invert)(?=\s|$)/', '$1', $cls[1] ) : '';
+				return '<span class="' . esc_attr( trim( preg_replace( '/\s+/', ' ', $cls ) ) ) . '" role="img" aria-label="' . esc_attr( $alt[1] ) . '" style="display:inline-flex;align-items:center;justify-content:center;aspect-ratio:1;border:1.5px solid #c8a27a;border-radius:9999px;color:#c8a27a;font-family:Georgia,serif;font-weight:700;font-size:1.1em">I</span>';
+			}
+			if ( $is_logo || false !== stripos( $src[1], 'LOGO-I-AM-MASTERMIND' ) ) {
+				$word = 'I AM Mastermind';
+				preg_match( '#\sclass="([^"]*)"#', $tag, $cls );
+				$cls = isset( $cls[1] ) ? preg_replace( '/(^|\s)([a-z]+:)?(h-\d+|w-auto|object-contain|drop-shadow-xl)(?=\s|$)/', '$1', $cls[1] ) : '';
+				$cls = preg_replace( '/\s+/', ' ', $cls );
+				return '<span class="' . esc_attr( trim( $cls ) ) . '" style="display:inline-block;font-weight:800;letter-spacing:.18em;font-size:15px;line-height:28px;white-space:nowrap;color:#bba87a">' . esc_html( strtoupper( $word ) ) . '</span>';
+			}
+			$tag = preg_replace( '#\ssrcset="[^"]*"#', '', $tag );
+			return preg_replace( '#\ssrc="[^"]+"#', ' src="' . esc_url( $fallback ) . '"', $tag );
+		},
+		$html
+	);
+
+	// Videos: drop missing sources, give them a poster.
+	$html = preg_replace_callback(
+		'#<video\b[^>]*>.*?</video>#is',
+		function ( $m ) use ( $fallback ) {
+			$block = preg_replace_callback(
+				'#<source\b[^>]*>#i',
+				function ( $s ) {
+					return preg_match( '#src="([^"]+)"#', $s[0], $u ) && iam_media_dead( $u[1] ) ? '' : $s[0];
+				},
+				$m[0]
+			);
+			$open = substr( $block, 0, strpos( $block, '>' ) + 1 );
+			$new  = $open;
+			if ( preg_match( '#\ssrc="([^"]+)"#', $new, $u ) && iam_media_dead( $u[1] ) ) {
+				$new = str_replace( $u[0], '', $new );
+			}
+			$missing = ( $block !== $m[0] || $open !== $new ) && ! preg_match( '#\ssrc="#', $new ) && ! preg_match( '#<source\b#i', $block );
+			if ( preg_match( '#\sposter="([^"]+)"#', $new, $p ) ) {
+				if ( iam_media_dead( $p[1] ) ) {
+					$new = str_replace( $p[0], ' poster="' . esc_url( $fallback ) . '"', $new );
+				}
+			} elseif ( $missing ) {
+				$new = preg_replace( '#^<video\b#i', '<video poster="' . esc_url( $fallback ) . '"', $new );
+			}
+			if ( $missing ) {
+				$new = preg_replace( '#\s(autoplay|preload="[^"]*")#i', '', $new );
+				$new = preg_replace( '#(class="[^"]*?)(?<![:\w-])opacity-\d+#', '$1', $new ); // Full-strength backdrop so text stays readable.
+			}
+			return $new . substr( $block, strlen( $open ) );
+		},
+		$html
+	);
+	return $html;
 }
 
 add_action( 'template_redirect', function () {

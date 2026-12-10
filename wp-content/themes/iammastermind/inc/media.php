@@ -78,6 +78,7 @@ add_action( 'delete_attachment', 'iam_media_flush' );
 
 /** Replace Cloudinary URLs that have a local copy. */
 function iam_localize_media( $html ) {
+	$html = iam_favicons( $html );
 	if ( false === strpos( $html, 'res.cloudinary.com' ) ) {
 		return $html;
 	}
@@ -98,6 +99,38 @@ function iam_localize_media( $html ) {
 	return iam_media_fallbacks( $html );
 }
 
+/** One favicon set on every page (the copied pages had none, or a dead one). */
+function iam_favicons( $html ) {
+	$pos = stripos( $html, '</head>' );
+	if ( false === $pos ) {
+		return $html;
+	}
+	$base  = IAM_THEME_URI . '/assets/media/';
+	$links = '<link rel="icon" href="' . esc_url( $base . 'favicon.ico' ) . '" sizes="48x48">'
+		. '<link rel="icon" type="image/svg+xml" href="' . esc_url( $base . 'favicon.svg' ) . '">'
+		. '<link rel="icon" type="image/png" sizes="32x32" href="' . esc_url( $base . 'favicon-32.png' ) . '">'
+		. '<link rel="apple-touch-icon" href="' . esc_url( $base . 'apple-touch-icon.png' ) . '">'
+		. '<meta name="theme-color" content="#0b0b0d">';
+	$head = preg_replace( '#<link\b[^>]*rel=["\'](?:shortcut )?(?:icon|apple-touch-icon)["\'][^>]*>\s*#i', '', substr( $html, 0, $pos ) );
+	$head = preg_replace( '#<meta\b[^>]*name=["\']theme-color["\'][^>]*>\s*#i', '', $head );
+	return $head . $links . "\n" . substr( $html, $pos );
+}
+
+// /favicon.ico (browsers and Google ask for it directly): serve ours, not WordPress's.
+add_action( 'do_faviconico', function () {
+	header( 'Content-Type: image/x-icon' );
+	header( 'Cache-Control: public, max-age=604800' );
+	readfile( IAM_THEME_DIR . '/assets/media/favicon.ico' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+	exit;
+}, 1 );
+
+// Wordpress admin and login screens too.
+foreach ( array( 'admin_head', 'login_head' ) as $iam_hook ) {
+	add_action( $iam_hook, function () {
+		echo '<link rel="icon" type="image/svg+xml" href="' . esc_url( IAM_THEME_URI . '/assets/media/favicon.svg' ) . '">' . "\n";
+	} );
+}
+
 /** Cloudinary accounts whose files were deleted. */
 const IAM_DEAD_MEDIA = '#^https?://res\.cloudinary\.com/(dqaq65lmd|dkvltwyfh|dafgrwsfc)/#';
 
@@ -116,17 +149,6 @@ function iam_media_fallbacks( $html ) {
 		return $html;
 	}
 	$fallback = IAM_THEME_URI . '/assets/media/fallback.svg';
-
-	// Favicon.
-	$html = preg_replace_callback(
-		'#<link\b[^>]*rel="icon"[^>]*>#i',
-		function ( $m ) {
-			return preg_match( '#href="([^"]+)"#', $m[0], $h ) && iam_media_dead( $h[1] )
-				? '<link rel="icon" type="image/svg+xml" href="' . esc_url( IAM_THEME_URI . '/assets/media/favicon.svg' ) . '">'
-				: $m[0];
-		},
-		$html
-	);
 
 	// Images (the logo becomes a text wordmark).
 	$html = preg_replace_callback(

@@ -51,6 +51,7 @@ function iam_media_map() {
 	}
 	$map = get_option( 'iam_media_map' );
 	if ( is_array( $map ) ) {
+		$map += iam_media_theme_map();
 		return $map;
 	}
 	$map  = array();
@@ -66,6 +67,19 @@ function iam_media_map() {
 	}
 	$map += $also;
 	update_option( 'iam_media_map', $map, true );
+	$map += iam_media_theme_map();
+	return $map;
+}
+
+/**
+ * Stand-in photos shipped with the theme (assets/media/restored/<original name>.jpg),
+ * recovered from the previous WooCommerce site. Media Library uploads take priority.
+ */
+function iam_media_theme_map() {
+	$map = array();
+	foreach ( (array) glob( IAM_THEME_DIR . '/assets/media/restored/*.{jpg,png,webp}', GLOB_BRACE ) as $file ) {
+		$map[ iam_media_key( $file, true ) ] = IAM_THEME_URI . '/assets/media/restored/' . rawurlencode( basename( $file ) );
+	}
 	return $map;
 }
 

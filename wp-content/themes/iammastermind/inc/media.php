@@ -107,7 +107,6 @@ function iam_favicons( $html ) {
 	}
 	$base  = IAM_THEME_URI . '/assets/media/';
 	$links = '<link rel="icon" href="' . esc_url( $base . 'favicon.ico' ) . '" sizes="48x48">'
-		. '<link rel="icon" type="image/svg+xml" href="' . esc_url( $base . 'favicon.svg' ) . '">'
 		. '<link rel="icon" type="image/png" sizes="32x32" href="' . esc_url( $base . 'favicon-32.png' ) . '">'
 		. '<link rel="apple-touch-icon" href="' . esc_url( $base . 'apple-touch-icon.png' ) . '">'
 		. '<meta name="theme-color" content="#0b0b0d">';
@@ -127,7 +126,7 @@ add_action( 'do_faviconico', function () {
 // Wordpress admin and login screens too.
 foreach ( array( 'admin_head', 'login_head' ) as $iam_hook ) {
 	add_action( $iam_hook, function () {
-		echo '<link rel="icon" type="image/svg+xml" href="' . esc_url( IAM_THEME_URI . '/assets/media/favicon.svg' ) . '">' . "\n";
+		echo '<link rel="icon" type="image/png" sizes="32x32" href="' . esc_url( IAM_THEME_URI . '/assets/media/favicon-32.png' ) . '">' . "\n";
 	} );
 }
 
@@ -158,22 +157,34 @@ function iam_media_fallbacks( $html ) {
 			if ( ! preg_match( '#\ssrc="([^"]+)"#', $tag, $src ) || ! iam_media_dead( $src[1] ) ) {
 				return $tag;
 			}
+			$emblem = esc_url( IAM_THEME_URI . '/assets/media/logo-emblem.png' );
 			$is_logo = preg_match( '#\salt="([^"]*)"#', $tag, $alt ) && preg_match( '/\blogo\b/i', $alt[1] );
 			if ( $is_logo && false === stripos( $src[1], 'LOGO-I-AM-MASTERMIND' ) ) {
-				// Brand mark that sits beside its own text label: a small monogram.
-				preg_match( '#\sclass="([^"]*)"#', $tag, $cls );
-				$cls = isset( $cls[1] ) ? preg_replace( '/(^|\s)([a-z]+:)?(w-auto|object-contain|brightness-0|invert)(?=\s|$)/', '$1', $cls[1] ) : '';
-				return '<span class="' . esc_attr( trim( preg_replace( '/\s+/', ' ', $cls ) ) ) . '" role="img" aria-label="' . esc_attr( $alt[1] ) . '" style="display:inline-flex;align-items:center;justify-content:center;aspect-ratio:1;border:1.5px solid #c8a27a;border-radius:9999px;color:#c8a27a;font-family:Georgia,serif;font-weight:700;font-size:1.1em">I</span>';
+				// Retreat brand mark: the laurel emblem, keeping the original sizing and filters.
+				return preg_replace( '#\ssrc="[^"]+"#', ' src="' . $emblem . '"', $tag );
 			}
 			if ( $is_logo || false !== stripos( $src[1], 'LOGO-I-AM-MASTERMIND' ) ) {
-				$word = 'I AM Mastermind';
+				// Main logo: laurel emblem + "I AM MASTERMIND" wordmark, both following the original's color filters.
 				preg_match( '#\sclass="([^"]*)"#', $tag, $cls );
-				$cls = isset( $cls[1] ) ? preg_replace( '/(^|\s)([a-z]+:)?(h-\d+|w-auto|object-contain|drop-shadow-xl)(?=\s|$)/', '$1', $cls[1] ) : '';
-				$cls = preg_replace( '/\s+/', ' ', $cls );
-				return '<span class="' . esc_attr( trim( $cls ) ) . '" style="display:inline-block;font-weight:800;letter-spacing:.18em;font-size:15px;line-height:28px;white-space:nowrap;color:#bba87a">' . esc_html( strtoupper( $word ) ) . '</span>';
+				$cls  = isset( $cls[1] ) ? $cls[1] : '';
+				$fx   = trim( preg_replace( '/\s+/', ' ', preg_replace( '/(^|\s)([a-z]+:)?(h-\d+|w-auto|object-contain|drop-shadow-xl)(?=\s|$)/', '$1', $cls ) ) );
+				$img  = '<img src="' . $emblem . '" alt="" aria-hidden="true" width="30" height="30" class="' . esc_attr( $fx ) . '" style="height:30px;width:30px;object-fit:contain">';
+				$word = '<span class="' . esc_attr( $fx ) . '" style="font-weight:800;letter-spacing:.18em;font-size:14px;line-height:1;white-space:nowrap;color:#bba87a">I AM MASTERMIND</span>';
+				return '<span role="img" aria-label="I AM Mastermind" style="display:inline-flex;align-items:center;gap:10px">' . $img . $word . '</span>';
 			}
 			$tag = preg_replace( '#\ssrcset="[^"]*"#', '', $tag );
 			return preg_replace( '#\ssrc="[^"]+"#', ' src="' . esc_url( $fallback ) . '"', $tag );
+		},
+		$html
+	);
+
+	// Social share images.
+	$html = preg_replace_callback(
+		'#<meta\b[^>]*(?:property|name)="(?:og:image|twitter:image)(?::secure_url)?"[^>]*>#i',
+		function ( $m ) {
+			return preg_match( '#content="([^"]+)"#', $m[0], $c ) && iam_media_dead( $c[1] )
+				? str_replace( $c[1], esc_url( IAM_THEME_URI . '/assets/media/og-image.jpg' ), $m[0] )
+				: $m[0];
 		},
 		$html
 	);

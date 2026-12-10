@@ -130,6 +130,9 @@ foreach ( array( 'admin_head', 'login_head' ) as $iam_hook ) {
 	} );
 }
 
+/** Missing hero media that gets the brand image (hero-iam.jpg) instead of the plain gradient. */
+const IAM_HERO_STANDIN = '#Hero_Mastermind_Home|hero_section_mastermind_aboutus|mastermind_programs_coaching|events_mastermind_hero_section#i';
+
 /** Cloudinary accounts whose files were deleted. */
 const IAM_DEAD_MEDIA = '#^https?://res\.cloudinary\.com/(dqaq65lmd|dkvltwyfh|dafgrwsfc)/#';
 
@@ -148,6 +151,19 @@ function iam_media_fallbacks( $html ) {
 		return $html;
 	}
 	$fallback = IAM_THEME_URI . '/assets/media/fallback.svg';
+	$hero     = IAM_THEME_URI . '/assets/media/hero-iam.jpg';
+
+	// CSS background images (e.g. the Events hero).
+	$html = preg_replace_callback(
+		'#url\(\s*([\'"]?)(https?://res\.cloudinary\.com/[^\'")\s]+)\1\s*\)#i',
+		function ( $m ) use ( $fallback, $hero ) {
+			if ( ! iam_media_dead( $m[2] ) ) {
+				return $m[0];
+			}
+			return "url('" . esc_url( preg_match( IAM_HERO_STANDIN, $m[2] ) ? $hero : $fallback ) . "')";
+		},
+		$html
+	);
 
 	// Images (the logo becomes a text wordmark).
 	$html = preg_replace_callback(
@@ -192,7 +208,7 @@ function iam_media_fallbacks( $html ) {
 	// Videos: drop missing sources, give them a poster.
 	$html = preg_replace_callback(
 		'#<video\b[^>]*>.*?</video>#is',
-		function ( $m ) use ( $fallback ) {
+		function ( $m ) use ( $fallback, $hero ) {
 			$block = preg_replace_callback(
 				'#<source\b[^>]*>#i',
 				function ( $s ) {
@@ -206,16 +222,22 @@ function iam_media_fallbacks( $html ) {
 				$new = str_replace( $u[0], '', $new );
 			}
 			$missing = ( $block !== $m[0] || $open !== $new ) && ! preg_match( '#\ssrc="#', $new ) && ! preg_match( '#<source\b#i', $block );
+			$poster  = $fallback;
+			if ( $missing && preg_match( IAM_HERO_STANDIN, $m[0] ) ) {
+				$poster = $hero; // Brand image for the main heroes.
+			}
 			if ( preg_match( '#\sposter="([^"]+)"#', $new, $p ) ) {
 				if ( iam_media_dead( $p[1] ) ) {
-					$new = str_replace( $p[0], ' poster="' . esc_url( $fallback ) . '"', $new );
+					$new = str_replace( $p[0], ' poster="' . esc_url( $poster ) . '"', $new );
 				}
 			} elseif ( $missing ) {
-				$new = preg_replace( '#^<video\b#i', '<video poster="' . esc_url( $fallback ) . '"', $new );
+				$new = preg_replace( '#^<video\b#i', '<video poster="' . esc_url( $poster ) . '"', $new );
+			}
+			if ( $missing && $poster === $fallback ) {
+				$new = preg_replace( '#(class="[^"]*?)(?<![:\w-])opacity-\d+#', '$1', $new ); // Full-strength backdrop so text stays readable.
 			}
 			if ( $missing ) {
 				$new = preg_replace( '#\s(autoplay|preload="[^"]*")#i', '', $new );
-				$new = preg_replace( '#(class="[^"]*?)(?<![:\w-])opacity-\d+#', '$1', $new ); // Full-strength backdrop so text stays readable.
 			}
 			return $new . substr( $block, strlen( $open ) );
 		},

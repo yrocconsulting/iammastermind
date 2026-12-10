@@ -22,7 +22,7 @@ function iam_drafts_visible() {
 
 /** Slugs of draft pages (page-<slug>.php templates). */
 function iam_draft_page_slugs() {
-	return array_keys( iam_native_pages() );
+	return array_values( array_diff( array_keys( iam_native_pages() ), iam_public_native_slugs() ) );
 }
 
 // Draft pages are "not found" for visitors.

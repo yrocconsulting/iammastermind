@@ -9,6 +9,12 @@
 defined( 'ABSPATH' ) || exit;
 
 /** slug => [title [en, es], description [en, es]] */
+
+/** Native pages that are live now rather than waiting for "Publish new sections". */
+function iam_public_native_slugs() {
+	return array( 'december-to-remember' );
+}
+
 function iam_native_pages() {
 	return array(
 		'longevity'                  => array(
@@ -22,6 +28,10 @@ function iam_native_pages() {
 		'abraham-carranza'           => array(
 			array( 'Abraham Carranza', 'Abraham Carranza' ),
 			array( 'Abraham Carranza is an entrepreneur, coach, speaker and the founder of I AM Mastermind and the Alexandria Research & Development Center.', 'Abraham Carranza es emprendedor, coach, conferencista y fundador de I AM Mastermind y del Centro Alexandria de Investigación y Desarrollo.' ),
+		),
+		'december-to-remember'       => array(
+			array( 'A December to Remember', 'Un Diciembre para Recordar' ),
+			array( 'The art of prompting reality and manifestation 2027: join the weekday Club Society classes with Abraham Carranza all December.', 'El arte de programar la realidad y la manifestación 2027: únete a las clases de Club Society con Abraham Carranza de lunes a viernes durante todo diciembre.' ),
 		),
 		'speaker'                    => array(
 			array( 'Book Abraham Carranza to Speak', 'Invita a Abraham Carranza a Hablar' ),

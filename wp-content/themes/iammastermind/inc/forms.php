@@ -168,5 +168,5 @@ function iam_process_submission( $endpoint, $data ) {
 
 	do_action( 'iam_lead_processed', $lead, $ghl, $post_id );
 
-	return array( 'status' => 200, 'body' => array( 'success' => true, 'message' => 'ok' ) );
+	return array( 'status' => 200, 'body' => apply_filters( 'iam_submission_response', array( 'success' => true, 'message' => 'ok' ), $lead ) );
 }

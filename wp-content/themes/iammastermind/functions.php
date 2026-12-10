@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'IAM_THEME_VERSION', '1.3.0' );
+define( 'IAM_THEME_VERSION', '1.4.0' );
 define( 'IAM_THEME_DIR', get_template_directory() );
 define( 'IAM_THEME_URI', get_template_directory_uri() );
 
@@ -29,6 +29,7 @@ require IAM_THEME_DIR . '/inc/patches.php';
 require IAM_THEME_DIR . '/inc/settings.php';
 require IAM_THEME_DIR . '/inc/forms.php';
 require IAM_THEME_DIR . '/inc/ghl.php';
+require IAM_THEME_DIR . '/inc/december.php';
 require IAM_THEME_DIR . '/inc/setup.php';
 
 add_action( 'after_setup_theme', function () {

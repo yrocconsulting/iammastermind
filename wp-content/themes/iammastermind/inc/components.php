@@ -116,8 +116,14 @@ function iam_lead_form( $a ) {
 		<?php foreach ( $a['fields'] as $f ) : ?>
 			<?php
 			list( $name, $label, $type, $req ) = $f;
-			$wide = in_array( $type, array( 'textarea', 'select' ), true ) || ! empty( $f[5] );
+			$wide = in_array( $type, array( 'textarea', 'select', 'checkbox' ), true ) || ! empty( $f[5] );
 			?>
+			<?php if ( 'checkbox' === $type ) : ?>
+			<label class="tw:md:col-span-2 tw:flex tw:items-start tw:gap-3 tw:text-sm tw:text-slate-500 tw:dark:text-slate-400 tw:leading-relaxed">
+				<input type="checkbox" name="<?php echo esc_attr( $name ); ?>" value="yes" <?php echo $req ? 'required' : ''; ?> class="tw:mt-1 tw:size-4 tw:shrink-0 tw:accent-[#BBA87A]">
+				<span><?php echo esc_html( $label ); ?></span>
+			</label>
+			<?php continue; endif; ?>
 			<label class="<?php echo $wide ? 'tw:md:col-span-2' : ''; ?> tw:flex tw:flex-col tw:gap-2">
 				<span class="tw:text-[10px] tw:font-black tw:uppercase tw:tracking-[0.2em] tw:text-[#BBA87A]"><?php echo esc_html( $label ); ?><?php echo $req ? ' *' : ''; ?></span>
 				<?php if ( 'textarea' === $type ) : ?>
@@ -125,8 +131,12 @@ function iam_lead_form( $a ) {
 				<?php elseif ( 'select' === $type ) : ?>
 					<select name="<?php echo esc_attr( $name ); ?>" <?php echo $req ? 'required' : ''; ?> class="<?php echo esc_attr( $in ); ?>">
 						<option value=""><?php echo esc_html( iam_t( 'Select…', 'Selecciona…' ) ); ?></option>
-						<?php foreach ( $f[4] as $opt ) : ?>
-							<option><?php echo esc_html( $opt ); ?></option>
+						<?php foreach ( $f[4] as $val => $opt ) : ?>
+							<?php if ( is_string( $val ) ) : ?>
+								<option value="<?php echo esc_attr( $val ); ?>" <?php selected( isset( $f[6] ) && $f[6] === $val ); ?>><?php echo esc_html( $opt ); ?></option>
+							<?php else : ?>
+								<option><?php echo esc_html( $opt ); ?></option>
+							<?php endif; ?>
 						<?php endforeach; ?>
 					</select>
 				<?php else : ?>
@@ -163,6 +173,7 @@ function iam_lead_form_script() {
 			var res = await fetch('<?php echo esc_js( home_url( '/api/contact' ) ); ?>', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });
 			var data = await res.json().catch(function () { return {}; });
 			if (!res.ok) throw new Error(data.error || '');
+			form.dispatchEvent(new CustomEvent('iam-submitted', { bubbles: true, detail: data }));
 			form.reset(); msg.textContent = form.dataset.success; msg.className = 'iam-form-msg tw:text-sm tw:font-bold tw:text-green-600';
 		} catch (err) {
 			msg.textContent = err.message || form.dataset.error; msg.className = 'iam-form-msg tw:text-sm tw:font-bold tw:text-red-600';

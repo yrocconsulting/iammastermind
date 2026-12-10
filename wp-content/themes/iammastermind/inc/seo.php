@@ -424,7 +424,7 @@ function iam_public_pages() {
 		$pages[] = array( 'key' => $key, 'en' => iam_key_url( $key, 'en' ), 'es' => iam_key_url( $key, 'es' ) );
 	}
 	if ( iam_opt( 'drafts_live' ) ) {
-		foreach ( array_keys( iam_native_pages() ) as $slug ) {
+		foreach ( array_diff( array_keys( iam_native_pages() ), iam_public_native_slugs() ) as $slug ) {
 			$p = get_page_by_path( $slug );
 			if ( $p ) {
 				$u       = get_permalink( $p );
